@@ -1,5 +1,6 @@
 package com.valmaim.app.ui
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -97,7 +98,7 @@ fun SliderRow(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp)
+            .padding(horizontal = 12.dp, vertical = 4.dp)
     ) {
         LabelBlock(label, info) {
             Text(
@@ -131,7 +132,7 @@ fun ToggleRow(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .padding(horizontal = 12.dp, vertical = 6.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -167,7 +168,7 @@ fun ChipRow(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .padding(horizontal = 12.dp, vertical = 6.dp)
     ) {
         LabelBlock(label, info) { Box(Modifier.size(0.dp)) }
         Row(
@@ -212,7 +213,7 @@ fun SectionHeader(title: String) {
         text = title.uppercase(),
         style = MaterialTheme.typography.labelSmall,
         color = Theme.Accent,
-        modifier = Modifier.padding(start = 16.dp, top = 18.dp, bottom = 4.dp)
+        modifier = Modifier.padding(start = 12.dp, top = 12.dp, bottom = 4.dp)
     )
 }
 
@@ -226,7 +227,7 @@ fun ActionRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
@@ -244,6 +245,94 @@ fun ActionRow(
                 .padding(horizontal = 12.dp, vertical = 7.dp)
         ) {
             Text(actionLabel, style = MaterialTheme.typography.labelSmall, color = Theme.OnSurface)
+        }
+    }
+}
+
+@Composable
+fun Segmented(
+    options: List<String>,
+    selected: Int,
+    onSelect: (Int) -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        options.forEachIndexed { index, option ->
+            val active = index == selected
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .background(
+                        if (active) Theme.Accent else Theme.Surface,
+                        RoundedCornerShape(2.dp)
+                    )
+                    .border(
+                        1.dp,
+                        if (active) Theme.Accent else Theme.Outline,
+                        RoundedCornerShape(2.dp)
+                    )
+                    .clickable { onSelect(index) }
+                    .padding(vertical = 10.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    option.uppercase(),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (active) Theme.Background else Theme.Muted
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun AccordionCard(
+    title: String,
+    summary: String,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    content: @Composable () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 3.dp)
+            .background(Theme.Surface, RoundedCornerShape(4.dp))
+            .border(1.dp, Theme.Outline, RoundedCornerShape(4.dp))
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { onToggle() }
+                .padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    title.uppercase(),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Theme.Accent
+                )
+                if (!expanded && summary.isNotEmpty()) {
+                    Text(
+                        summary,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Theme.Muted
+                    )
+                }
+            }
+            Text(
+                if (expanded) "\u2212" else "+",
+                color = Theme.Accent,
+                style = MaterialTheme.typography.titleMedium
+            )
+        }
+        AnimatedVisibility(expanded) {
+            Column(Modifier.padding(bottom = 8.dp)) { content() }
         }
     }
 }
