@@ -34,12 +34,6 @@ class BubbleView(context: Context) : View(context) {
         strokeCap = Paint.Cap.SQUARE
         color = Color.BLACK
     }
-    private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#ECE8E1")
-        textSize = 22f
-        textAlign = Paint.Align.CENTER
-        typeface = android.graphics.Typeface.MONOSPACE
-    }
 
     private val bounds = RectF()
     private val glyphPath = Path()
@@ -184,14 +178,6 @@ class BubbleView(context: Context) : View(context) {
             glyphPath.lineTo(cx, cy + arm * 0.6f)
             glyphPath.lineTo(cx + arm, cy - arm * 0.5f)
             canvas.drawPath(glyphPath, glyph)
-        }
-
-        if (settings.showLatency) {
-            val latency = HudState.snapshot.latencyMs
-            if (latency > 0f) {
-                text.alpha = (alphaBase * 220).toInt()
-                canvas.drawText("%.1f".format(latency), cx, height - 6f, text)
-            }
         }
     }
 
