@@ -58,7 +58,7 @@ object Detector {
         val compat = CompatibilityList()
         if (compat.isDelegateSupportedOnThisDevice) {
             runCatching {
-                val delegate = GpuDelegate(compat.bestOptionsForThisDevice)
+                val delegate = GpuDelegate()
                 gpuDelegate = delegate
                 options.addDelegate(delegate)
             }
