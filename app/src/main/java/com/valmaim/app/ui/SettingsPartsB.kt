@@ -6,16 +6,19 @@ import com.valmaim.app.data.DetectionLayer
 import com.valmaim.app.data.SettingsStore
 
 @Composable
-fun SettingsFeelFire(store: SettingsStore, settings: AimSettings) {
+fun SettingsFeel(store: SettingsStore, settings: AimSettings) {
     fun edit(block: (AimSettings) -> AimSettings) = store.update(block)
 
-    SectionHeader("Feel")
     SliderRow("Movement prediction", "Leads a moving enemy slightly so the pull lands ahead of them.", settings.prediction.toFloat(), 0f..60f) { v -> edit { it.copy(prediction = v.toInt()) } }
     SliderRow("Wobble", "Adds a slow sway so the motion is not perfectly straight.", settings.wobble, 0f..1f, decimals = 2) { v -> edit { it.copy(wobble = v) } }
     ToggleRow("Micro jitter", "Tiny random offsets so the pull never looks mechanical.", settings.microJitter) { v -> edit { it.copy(microJitter = v) } }
     SliderRow("Reaction delay", "Pause after the target changes before the pull starts.", settings.reactionDelay.toFloat(), 0f..200f) { v -> edit { it.copy(reactionDelay = v.toInt()) } }
+}
 
-    SectionHeader("Fire")
+@Composable
+fun SettingsFire(store: SettingsStore, settings: AimSettings) {
+    fun edit(block: (AimSettings) -> AimSettings) = store.update(block)
+
     ToggleRow("Tap when settled", "Taps the screen once the crosshair is settled on target.", settings.fireWhenSettled) { v -> edit { it.copy(fireWhenSettled = v) } }
     SliderRow("Fire hold", "How long the tap stays pressed.", settings.fireHold.toFloat(), 10f..120f) { v -> edit { it.copy(fireHold = v.toInt()) } }
     SliderRow("Recoil pull", "Nudges down after a shot to fight kick.", settings.recoilPull.toFloat(), 0f..40f) { v -> edit { it.copy(recoilPull = v.toInt()) } }
@@ -26,7 +29,6 @@ fun SettingsFeelFire(store: SettingsStore, settings: AimSettings) {
 fun SettingsPerformance(store: SettingsStore, settings: AimSettings) {
     fun edit(block: (AimSettings) -> AimSettings) = store.update(block)
 
-    SectionHeader("Performance")
     ChipRow(
         "Capture rate",
         "Frames per second read from the screen. Lower saves battery and heat.",
