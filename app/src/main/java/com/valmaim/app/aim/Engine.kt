@@ -386,7 +386,7 @@ class Engine(
 
     fun thermalStatus(): Int = powerManager?.currentThermalStatus ?: 0
 
-    fun setMagnification(value: Float) {
+    fun applyMagnification(value: Float) {
         magnification = value.coerceIn(0.15f, 8f)
     }
 
