@@ -107,7 +107,6 @@ dependencies {
     // Model layer (optional at runtime)
     implementation("org.tensorflow:tensorflow-lite:2.16.1")
     implementation("org.tensorflow:tensorflow-lite-gpu:2.16.1")
-    implementation("org.tensorflow:tensorflow-lite-gpu-delegate-plugin:0.4.4")
 
     // Shizuku input injection
     implementation("dev.rikka.shizuku:api:13.1.5")
