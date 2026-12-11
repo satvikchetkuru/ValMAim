@@ -37,7 +37,8 @@ import com.valmaim.app.tune.Calibrator
 import kotlinx.coroutines.delay
 import java.io.File
 import java.io.FileOutputStream
-
+import com.valmaim.app.data.aimSettingsFromJson
+import com.valmaim.app.data.toJson
 @Composable
 fun SettingsDiagnostics(store: SettingsStore, settings: AimSettings) {
     var latency by remember { mutableStateOf(0f) }
