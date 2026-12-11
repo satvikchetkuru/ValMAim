@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Tune
@@ -28,6 +27,7 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,7 +40,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.valmaim.app.capture.CaptureService
 import com.valmaim.app.inject.ShizukuBridge
 import com.valmaim.app.overlay.OverlayService
-import com.valmaim.app.ui.DiagScreen
 import com.valmaim.app.ui.GuideScreen
 import com.valmaim.app.ui.PlayScreen
 import com.valmaim.app.ui.SettingsScreen
@@ -50,16 +49,16 @@ import com.valmaim.app.ui.ValMAimTheme
 enum class Tab(val label: String) {
     PLAY("Play"),
     SETTINGS("Settings"),
-    GUIDE("Guide"),
-    DIAG("Diag")
+    GUIDE("Guide")
 }
 
 class MainActivity : ComponentActivity() {
 
-    private var pendingAction: (() -> Unit)? = null
+    private var requestedTab by mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        requestedTab = intent?.getStringExtra(EXTRA_TAB)
 
         setContent {
             ValMAimTheme {
@@ -67,6 +66,13 @@ class MainActivity : ComponentActivity() {
                 val settings by store.state.collectAsStateWithLifecycle()
                 var tab by remember { mutableStateOf(Tab.PLAY) }
                 val context = LocalContext.current
+
+                LaunchedEffect(requestedTab) {
+                    if (requestedTab == "settings") {
+                        tab = Tab.SETTINGS
+                        requestedTab = null
+                    }
+                }
 
                 val projectionManager = remember {
                     context.getSystemService(MediaProjectionManager::class.java)
@@ -110,10 +116,7 @@ class MainActivity : ComponentActivity() {
                 Scaffold(
                     containerColor = Theme.Background,
                     bottomBar = {
-                        NavigationBar(
-                            containerColor = Theme.Surface,
-                            tonalElevation = 0.dp
-                        ) {
+                        NavigationBar(containerColor = Theme.Surface, tonalElevation = 0.dp) {
                             Tab.entries.forEach { entry ->
                                 NavigationBarItem(
                                     selected = tab == entry,
@@ -131,14 +134,11 @@ class MainActivity : ComponentActivity() {
                                                 Tab.PLAY -> Icons.Filled.PlayArrow
                                                 Tab.SETTINGS -> Icons.Filled.Tune
                                                 Tab.GUIDE -> Icons.Filled.MenuBook
-                                                Tab.DIAG -> Icons.Filled.Build
                                             },
                                             contentDescription = entry.label
                                         )
                                     },
-                                    label = {
-                                        Text(entry.label, fontSize = Theme.LabelSmall)
-                                    }
+                                    label = { Text(entry.label, fontSize = Theme.LabelSmall) }
                                 )
                             }
                         }
@@ -162,7 +162,6 @@ class MainActivity : ComponentActivity() {
                             )
                             Tab.SETTINGS -> SettingsScreen(store = store, settings = settings)
                             Tab.GUIDE -> GuideScreen()
-                            Tab.DIAG -> DiagScreen(settings = settings)
                         }
                     }
                 }
@@ -170,10 +169,18 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        requestedTab = intent.getStringExtra(EXTRA_TAB)
+    }
+
     override fun onResume() {
         super.onResume()
         if (ShizukuBridge.hasPermission()) ShizukuBridge.bind()
-        pendingAction?.invoke()
-        pendingAction = null
+    }
+
+    companion object {
+        const val EXTRA_TAB = "tab"
     }
 }
