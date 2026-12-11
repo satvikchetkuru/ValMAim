@@ -47,6 +47,12 @@ class SettingsStore(context: Context) {
         persist(next)
     }
 
+    fun setGear(x: Int, y: Int) {
+        val next = _state.value.copy(gearX = x, gearY = y)
+        _state.value = next
+        persist(next)
+    }
+
     companion object {
         private const val PREFS = "valmaim_settings"
         private const val KEY = "aim_settings_v1"
