@@ -104,7 +104,7 @@ fun DiagScreen(settings: AimSettings) {
                         message = "Patch not found. Try a busier wall."
                         calState = "failed"
                     } else {
-                        Holder.engine?.setMagnification(mag)
+                        Holder.engine?.applyMagnification(mag)
                         message = "Magnification %.2f saved.".format(mag)
                         calState = "done"
                     }
