@@ -13,7 +13,6 @@ object ShizukuBridge {
 
     private const val TAG = "ShizukuBridge"
     private const val REQUEST_CODE = 4001
-    private const val VERSION = 1
 
     @Volatile
     var service: IInjection? = null
@@ -82,10 +81,10 @@ object ShizukuBridge {
         runCatching {
             val component = ComponentName(ValMAimApp.ctx, InjectionService::class.java)
             val serviceArgs = Shizuku.UserServiceArgs(component)
-            serviceArgs.daemon = false
-            serviceArgs.processName = "valmaim_inject"
-            serviceArgs.versionCode = VERSION
-            serviceArgs.debuggable = false
+                .daemon(false)
+                .processNameSuffix("valmaim_inject")
+                .debuggable(false)
+            args = serviceArgs
             Shizuku.bindUserService(serviceArgs, connection)
         }.onFailure { Log.w(TAG, "bind failed", it) }
     }
