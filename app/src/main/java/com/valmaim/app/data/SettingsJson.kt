@@ -36,6 +36,8 @@ fun AimSettings.toJson(): JSONObject = JSONObject().apply {
     put("modelName", modelName)
     put("bubbleX", bubbleX)
     put("bubbleY", bubbleY)
+    put("gearX", gearX)
+    put("gearY", gearY)
     put("bubbleOpacity", bubbleOpacity.toDouble())
     put("ghostDuringFire", ghostDuringFire)
     put("drawBoxes", drawBoxes)
@@ -109,6 +111,8 @@ fun aimSettingsFromJson(o: JSONObject): AimSettings {
         modelName = o.optString("modelName", d.modelName),
         bubbleX = o.optInt("bubbleX", d.bubbleX),
         bubbleY = o.optInt("bubbleY", d.bubbleY),
+        gearX = o.optInt("gearX", d.gearX),
+        gearY = o.optInt("gearY", d.gearY),
         bubbleOpacity = o.optDouble("bubbleOpacity", d.bubbleOpacity.toDouble()).toFloat(),
         ghostDuringFire = o.optBoolean("ghostDuringFire", d.ghostDuringFire),
         drawBoxes = o.optBoolean("drawBoxes", d.drawBoxes),
