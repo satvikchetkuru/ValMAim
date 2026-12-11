@@ -21,9 +21,11 @@ class OverlayService : Service() {
     private lateinit var windowManager: WindowManager
     private var boxView: BoxView? = null
     private var bubbleView: BubbleView? = null
+    private var gearView: GearView? = null
+    private var panelView: QuickPanelView? = null
 
-    private var boxParams: WindowManager.LayoutParams? = null
     private var bubbleParams: WindowManager.LayoutParams? = null
+    private var gearParams: WindowManager.LayoutParams? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -36,6 +38,7 @@ class OverlayService : Service() {
         )
         showBoxes()
         showBubble()
+        showGear()
         running = true
     }
 
@@ -45,13 +48,7 @@ class OverlayService : Service() {
             WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
         if (!touchable) flags = flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
-        return WindowManager.LayoutParams(
-            width,
-            height,
-            type,
-            flags,
-            PixelFormat.TRANSLUCENT
-        )
+        return WindowManager.LayoutParams(width, height, type, flags, PixelFormat.TRANSLUCENT)
     }
 
     private fun showBoxes() {
@@ -63,12 +60,9 @@ class OverlayService : Service() {
             touchable = false
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            x = 0
-            y = 0
         }
         runCatching { windowManager.addView(view, params) }
         boxView = view
-        boxParams = params
     }
 
     private fun showBubble() {
@@ -90,20 +84,70 @@ class OverlayService : Service() {
         bubbleParams = params
     }
 
-    fun updateBubblePosition(x: Int, y: Int) {
-        val view = bubbleView ?: return
-        val params = bubbleParams ?: return
-        params.x = x
-        params.y = y
-        runCatching { windowManager.updateViewLayout(view, params) }
+    private fun showGear() {
+        if (gearView != null) return
+        val settings = ValMAimApp.store
+        val view = GearView(this)
+        view.onTap = { togglePanel() }
+        view.onPanic = { Holder.panic() }
+        view.onMoved = { x, y -> settings.setGear(x, y) }
+
+        val size = GearView.SIZE
+        val params = baseParams(size, size, touchable = true).apply {
+            gravity = Gravity.TOP or Gravity.START
+            x = settings.state.value.gearX
+            y = settings.state.value.gearY
+        }
+        runCatching { windowManager.addView(view, params) }
+        gearView = view
+        gearParams = params
+    }
+
+    private fun togglePanel() {
+        if (panelView != null) hidePanel() else showPanel()
+    }
+
+    private fun showPanel() {
+        if (panelView != null) return
+        val metrics = windowManager.currentWindowMetrics.bounds
+        val width = (232 * resources.displayMetrics.density).toInt()
+        val view = QuickPanelView(this)
+        view.onClose = { hidePanel() }
+        view.onOpenAll = {
+            hidePanel()
+            val intent = Intent(this, MainActivity::class.java).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                putExtra(MainActivity.EXTRA_TAB, "settings")
+            }
+            runCatching { startActivity(intent) }
+        }
+
+        val params = baseParams(width, WindowManager.LayoutParams.WRAP_CONTENT, touchable = true).apply {
+            gravity = Gravity.TOP or Gravity.START
+            val gear = gearParams
+            x = ((gear?.x ?: 40) - width + GearView.SIZE)
+                .coerceIn(12, (metrics.width() - width - 12).coerceAtLeast(12))
+            y = (gear?.y ?: 300).coerceIn(80, (metrics.height() - 420).coerceAtLeast(80))
+        }
+        runCatching { windowManager.addView(view, params) }
+        panelView = view
+    }
+
+    private fun hidePanel() {
+        val view = panelView ?: return
+        runCatching { windowManager.removeView(view) }
+        panelView = null
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY
 
     override fun onDestroy() {
         running = false
+        hidePanel()
+        gearView?.let { runCatching { windowManager.removeView(it) } }
         bubbleView?.let { runCatching { windowManager.removeView(it) } }
         boxView?.let { runCatching { windowManager.removeView(it) } }
+        gearView = null
         bubbleView = null
         boxView = null
         super.onDestroy()
@@ -128,7 +172,7 @@ class OverlayService : Service() {
         )
         return Notification.Builder(this, CHANNEL)
             .setContentTitle("ValMAim overlay")
-            .setContentText("Bubble active. Tap to arm.")
+            .setContentText("Bubble and gear active. Tap the bubble to arm.")
             .setSmallIcon(android.R.drawable.ic_menu_compass)
             .setContentIntent(open)
             .setOngoing(true)
