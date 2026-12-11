@@ -39,6 +39,8 @@ data class AimSettings(
 
     val bubbleX: Int = 40,
     val bubbleY: Int = 420,
+    val gearX: Int = 40,
+    val gearY: Int = 300,
     val bubbleOpacity: Float = 0.70f,
     val ghostDuringFire: Boolean = true,
     val drawBoxes: Boolean = true,
