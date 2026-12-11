@@ -89,10 +89,10 @@ class BoxView(context: Context) : View(context) {
 
         val scale = if (snapshot.scale > 0f) snapshot.scale else 1f
         val accent = settings.boxColor
-        val faded = (accent and 0x00FFFFFF) or 0x66000000
+        val faded = Color.argb(0x66, Color.red(accent), Color.green(accent), Color.blue(accent))
 
         if (settings.drawReachRing && snapshot.reach > 0f) {
-            ringPaint.color = (accent and 0x00FFFFFF) or 0x55000000
+            ringPaint.color = Color.argb(0x55, Color.red(accent), Color.green(accent), Color.blue(accent))
             canvas.drawCircle(
                 snapshot.crosshairX * scale,
                 snapshot.crosshairY * scale,
