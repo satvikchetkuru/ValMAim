@@ -82,11 +82,10 @@ object ShizukuBridge {
         runCatching {
             val component = ComponentName(ValMAimApp.ctx, InjectionService::class.java)
             val serviceArgs = Shizuku.UserServiceArgs(component)
-                .daemon(false)
-                .processName("valmaim_inject")
-                .version(VERSION)
-                .debuggable(false)
-            args = serviceArgs
+            serviceArgs.daemon = false
+            serviceArgs.processName = "valmaim_inject"
+            serviceArgs.versionCode = VERSION
+            serviceArgs.debuggable = false
             Shizuku.bindUserService(serviceArgs, connection)
         }.onFailure { Log.w(TAG, "bind failed", it) }
     }
